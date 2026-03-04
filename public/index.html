@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Aplicación Docker - Usuarios y Pedidos</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+            background-color: #f4f6f8;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Registro de Usuarios</h1>
+
+<form id="formUsuario">
+    <input type="text" placeholder="Nombre" id="nombre" required>
+    <input type="email" placeholder="Correo" id="correo" required>
+    <input type="number" placeholder="Edad" id="edad" required>
+    <input type="date" id="fecha" required>
+    <input type="text" placeholder="Teléfono" id="telefono" required>
+    <button type="submit">Guardar Usuario</button>
+</form>
+
+<h1>Registro de Pedidos</h1>
+
+<form id="formPedido">
+    <input type="number" placeholder="ID Usuario" id="usuario_id" required>
+    <input type="text" placeholder="Producto" id="producto" required>
+    <input type="number" placeholder="Cantidad" id="cantidad" required>
+    <input type="number" step="0.01" placeholder="Precio" id="precio" required>
+    <input type="date" id="fecha_pedido" required>
+    <button type="submit">Guardar Pedido</button>
+</form>
+
+<h1>Lista de Usuarios</h1>
+<button onclick="cargarUsuarios()">Ver Usuarios</button>
+<table id="tablaUsuarios"></table>
+
+<h1>Lista de Pedidos</h1>
+<button onclick="cargarPedidos()">Ver Pedidos</button>
+<table id="tablaPedidos"></table>
+
+<script>
+
+// Insertar Usuario
+document.getElementById("formUsuario").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    await fetch("/usuarios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nombre: nombre.value,
+            correo: correo.value,
+            edad: edad.value,
+            activo: true,
+            fecha_registro: fecha.value,
+            telefono: telefono.value
+        })
+    });
+
+    alert("Usuario guardado");
+});
+
+// Insertar Pedido
+document.getElementById("formPedido").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    await fetch("/pedidos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            usuario_id: usuario_id.value,
+            producto: producto.value,
+            cantidad: cantidad.value,
+            precio: precio.value,
+            fecha_pedido: fecha_pedido.value,
+            entregado: false
+        })
+    });
+
+    alert("Pedido guardado");
+});
+
+// Cargar Usuarios
+async function cargarUsuarios(){
+    const res = await fetch("/usuarios");
+    const data = await res.json();
+
+    let tabla = "<tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Edad</th><th>Activo</th><th>Fecha</th><th>Teléfono</th></tr>";
+    data.forEach(u => {
+        tabla += `<tr>
+            <td>${u.id}</td>
+            <td>${u.nombre}</td>
+            <td>${u.correo}</td>
+            <td>${u.edad}</td>
+            <td>${u.activo}</td>
+            <td>${u.fecha_registro}</td>
+            <td>${u.telefono}</td>
+        </tr>`;
+    });
+
+    document.getElementById("tablaUsuarios").innerHTML = tabla;
+}
+
+// Cargar Pedidos
+async function cargarPedidos(){
+    const res = await fetch("/pedidos");
+    const data = await res.json();
+
+    let tabla = "<tr><th>ID</th><th>Usuario</th><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Fecha</th><th>Entregado</th></tr>";
+    data.forEach(p => {
+        tabla += `<tr>
+            <td>${p.id}</td>
+            <td>${p.usuario_id}</td>
+            <td>${p.producto}</td>
+            <td>${p.cantidad}</td>
+            <td>${p.precio}</td>
+            <td>${p.fecha_pedido}</td>
+            <td>${p.entregado}</td>
+        </tr>`;
+    });
+
+    document.getElementById("tablaPedidos").innerHTML = tabla;
+}
+
+</script>
+
+</body>
+</html>
